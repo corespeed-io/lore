@@ -55,6 +55,133 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ── CLI login ──────────────────────────────────────────────────────────────── */
+.cli-login {
+  min-height: 100svh;
+  padding: 32px 16px;
+  display: grid;
+  place-items: center;
+}
+.cli-login-card {
+  width: min(100%, 440px);
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 32px;
+  color: var(--ink);
+}
+.cli-login-card h1 {
+  margin: 16px 0 6px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+}
+.cli-login-card p {
+  margin: 0;
+  color: var(--body);
+}
+.cli-login-card [role="alert"] {
+  color: var(--danger);
+}
+.cli-login-card fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.cli-login-card .cli-login-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 24px 0;
+}
+.cli-login-fields label,
+.cli-login-code {
+  font-size: 13px;
+  font-weight: 550;
+  padding: 0;
+}
+.cli-login-fields select,
+.cli-login-fields input,
+.cli-login-actions button {
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 12px;
+  height: 40px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  font: 400 14px var(--font-sans);
+}
+.cli-login-fields input,
+.cli-login-fields select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.cli-login-fields select:focus-visible,
+.cli-login-fields input:focus-visible,
+.cli-login-actions button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.cli-login-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 20px 0;
+  border-top: 1px solid var(--hairline);
+}
+.cli-login-code p {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.cli-login-code code {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--canvas);
+  font: 550 20px var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.cli-login-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+.cli-login-code + .cli-login-actions {
+  margin-top: 0;
+}
+.cli-login-actions button {
+  cursor: pointer;
+  font-weight: 550;
+  padding: 0 16px;
+}
+.cli-login-actions button:enabled:hover {
+  background: var(--canvas);
+}
+.cli-login-actions :where(button) + button {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.cli-login-actions :where(button) + button:enabled:hover {
+  background: var(--body);
+}
+.cli-login-actions button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+@media (max-width: 480px) {
+  .cli-login-card {
+    padding: 20px;
+  }
+}
+
 /* ── App shell (sidebar + main) ─────────────────────────────────────────────── */
 .app-shell {
   display: flex;

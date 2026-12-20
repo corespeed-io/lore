@@ -141,6 +141,9 @@ a two-pixel `--link` ring. Color is scarce and never substitutes for labels.
 - `AgentsView.tsx` owns Workspace-scoped Agent creation, grant lifecycle, credential
   metadata, one-time credential reveal, credential revocation, and global Agent
   rename/status/deletion controls.
+- `CliLogin.tsx` shows the workspace, device, client names and terminal code at `/cli-login`.
+  Each new request starts with **Read only**. The operator can select **Read and write**.
+  The page confirms the connection after the CLI saves the credential.
 - `MemoryProposalsView.tsx` owns the human review inbox, evidence navigation,
   version-conflict state, and explicit proposal acceptance or rejection.
 - `MemoryView.tsx` owns the Memory detail workspace, including the Memory's Code

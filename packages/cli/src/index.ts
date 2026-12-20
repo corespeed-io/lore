@@ -11,7 +11,9 @@ import {
   type RecordEpisodeInput,
   type UpdateMemoryInput,
 } from "@corespeed/lore-sdk";
+import { type readLogin, removeLogin } from "./credentials.js";
 import { LORE_CLI_VERSION } from "./generated/version.js";
+import { login, mcpHeaders } from "./login.js";
 import { readBoundedUtf8Stdin } from "./stdin.js";
 
 export { LORE_CLI_VERSION };
@@ -23,6 +25,7 @@ export interface LoreCliIo {
 }
 
 export interface RunLoreCliOptions {
+  readLogin?: typeof readLogin;
   environment?: Readonly<Record<string, string | undefined>>;
   fetch?: LoreClientOptions["fetch"];
   io?: LoreCliIo;
@@ -34,6 +37,8 @@ Usage:
   lore [--url URL] [--workspace UUID] [--pretty] <command>
 
 Commands:
+  login [--no-browser] [--client codex] [--client claude] | login --client none
+  logout
   workspace list
   workspace create <name>
   memory list [--limit N] [--cursor CURSOR] [--offset N] [--scope shared|private]
@@ -75,7 +80,8 @@ Connection environment:
   LORE_REQUEST_TIMEOUT_MS  Total request deadline; default: 30000, max: 300000
   LORE_ALLOW_INSECURE      Explicitly allow authenticated non-loopback HTTP
 
-Secrets are intentionally accepted only through environment variables. Prefer
+Use login to store a credential on this computer. Environment credentials take priority.
+Use logout to remove the local credential. Revoke access in Agents. Prefer
 --stdin for private query, Memory content, or Episode JSON. Reuse --idempotency-key when retrying
 a mutation after an unknown response outcome. A Link is addressed by its source,
 target, and --kind (default: ${LORE_CONTRACT.defaults.memoryLinkKind}), so link is safe to repeat; it replaces an
@@ -379,6 +385,8 @@ export async function runLoreCli(
       strict: true,
       options: {
         "allow-insecure": { type: "boolean" },
+        client: { type: "string", multiple: true },
+        "no-browser": { type: "boolean" },
         gloss: { type: "string" },
         content: { type: "string" },
         commit: { type: "string" },
@@ -429,10 +437,49 @@ export async function runLoreCli(
       allowInsecure: parsed.values["allow-insecure"] === true || configuration.client.allowInsecure,
       fetch: options.fetch,
     };
-    const workspaceId = parsed.values.workspace ?? configuration.workspaceId;
-    const client = new LoreClient(clientOptions);
+    let workspaceId = parsed.values.workspace ?? configuration.workspaceId;
     const [group, action] = parsed.positionals;
     const pretty = parsed.values.pretty === true;
+    if (group === "login" || group === "logout" || group === "mcp-headers") {
+      exactPositionals(parsed.positionals, 1, group);
+      allowedOptions(parsed.values, group === "login" ? ["client", "no-browser"] : []);
+      if (parsed.values.workspace !== undefined) {
+        throw new CliUsageError("Select the workspace in the browser.");
+      }
+      if (group === "login") {
+        await login(
+          clientOptions,
+          parsed.values.client,
+          parsed.values["no-browser"] === true,
+          (text) => io.stderr(text),
+        );
+      } else if (group === "logout") {
+        await removeLogin(clientOptions.baseUrl);
+        io.stderr(
+          "Lore cleared the local login. Client settings remain. Revoke server access in Agents.\n",
+        );
+      } else {
+        output(
+          io,
+          await mcpHeaders(parsed.values.url, environment.CLAUDE_CODE_MCP_SERVER_URL),
+          false,
+        );
+      }
+      return 0;
+    }
+    if (
+      !clientOptions.auth &&
+      options.readLogin &&
+      group !== "workspace" &&
+      group !== "readiness"
+    ) {
+      const stored = await options.readLogin(String(clientOptions.baseUrl));
+      if (stored) {
+        clientOptions.auth = { type: "agent", token: stored.token };
+        workspaceId ??= stored.workspaceId;
+      }
+    }
+    const client = new LoreClient(clientOptions);
 
     if (group === "workspace" && action === "list") {
       exactPositionals(parsed.positionals, 2, "workspace list");
