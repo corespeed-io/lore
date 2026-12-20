@@ -279,7 +279,8 @@ const MAX_ERROR_RESPONSE_BYTES = 64 * 1024;
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
 const MAX_REQUEST_TIMEOUT_MS = 300_000;
 export const AGENT_TOKEN_PATTERN = /^lore_agent_[0-9a-f]{64}$/;
-export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 /**
  * The server's Idempotency-Key rule (visible ASCII characters, bounded), checked here so
  * callers see it before a 400. Adapters built on the SDK reuse it rather than copying it.
@@ -371,7 +372,7 @@ export function normalizedBaseUrl(value: string | URL): URL {
   return url;
 }
 
-function isLoopback(url: URL): boolean {
+export function isLoopback(url: URL): boolean {
   const hostname = url.hostname.toLowerCase();
   return (
     hostname === "localhost" ||

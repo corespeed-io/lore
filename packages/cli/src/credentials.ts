@@ -45,6 +45,10 @@ export async function saveLogin(login: LoginCredential): Promise<void> {
   }
 }
 
+export async function removeLogin(url: string | URL): Promise<void> {
+  await secrets.delete(key(normalizedBaseUrl(url).href));
+}
+
 export async function readLogin(url: string): Promise<LoginCredential | null> {
   const baseUrl = normalizedBaseUrl(url).href;
   const stored = await secrets.get(key(baseUrl));
