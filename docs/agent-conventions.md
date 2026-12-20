@@ -808,6 +808,11 @@ whoever owns it.
   legacy fallback streams SSE, so 2025-era requests go to a JSON-mode transport.
   `lore_link`/`lore_unlink` write and delete Memory Links by natural key, and
   `lore_links` lists one Memory's Links.
+  The browser approves `lore login` through the existing Agent and Workspace grant APIs.
+  Default to read access. Require the operator to select write access.
+  Check both windows, their exact origins and the login state before exchanging credentials.
+  Keep tokens out of URLs, logs and client settings. Store each login under its server origin.
+  Local logout and server revocation are separate operations.
   `lore_code_search`, `lore_retrieve_context`, and `lore_code_dependencies` fit
   their items under the 128,000-character MCP output ceiling and report omitted
   trailing items with `truncated: true`. `lore_list` and `lore_search` instead give

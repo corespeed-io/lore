@@ -68,8 +68,8 @@ production and is not exposed by the public SDK, CLI, or MCP adapter.
 
 ## Shared connection environment
 
-The CLI and MCP process use the same variables. Their executable entrypoints
-disable automatic `.env` loading; supply credentials in the process environment:
+The CLI and MCP process use the same variables. Neither executable loads `.env` automatically.
+You can also [connect the CLI in a browser](#connect-the-cli-in-a-browser).
 
 | Variable | Meaning |
 | --- | --- |
@@ -394,6 +394,35 @@ missing exact Code revision cannot be replaced with a Memory search. See the
 
 ## CLI
 
+### Connect the CLI in a browser
+
+Set `LORE_URL` to the server origin. Run `lore login` on the computer that runs your browser.
+Use HTTPS outside the local computer. Only use `--allow-insecure` on a trusted private network.
+Use `--no-browser` to open the private link yourself. The link expires after five minutes.
+
+![Lore selects Read only for a new device](cli-login.png)
+
+1. Check the server address. Cancel if the code differs from the terminal code.
+2. Select the workspace and name the device.
+3. Keep **Read only** or select **Read and write**. Select **Connect**.
+4. Allow the local window to open. Return to the terminal when Lore confirms the connection.
+
+The CLI verifies the credential and saves it in the system credential store.
+It uses Keychain on macOS, Credential Manager on Windows, and Secret Service on Linux.
+Linux needs an active keyring. For unattended use, set the environment credentials instead.
+Environment credentials take priority over a saved login for workspace commands.
+
+The CLI configures the installed Codex and Claude Code clients for HTTP MCP.
+Use `--client codex` or `--client claude` to select one client. Use `--client none` to skip both.
+The clients call a local helper for headers. Their configuration files contain no Lore token.
+The helper needs the CLI at the same path. An existing, different Lore entry stops setup for that client.
+
+Another login to the same server reuses the saved credential.
+To change workspaces or permissions, revoke the old credential in **Agents**.
+Run `lore logout` and sign in again. Logout removes only the local credential and keeps the client settings.
+
+### Run commands from a checkout
+
 After `bun run build:packages`, run:
 
 ```bash
@@ -435,7 +464,7 @@ bun --no-env-file packages/cli/dist/bin.js readiness
 ```
 
 Commands emit JSON to stdout. Diagnostics go to stderr; API failures exit `1` and
-configuration/usage failures exit `2`. Credentials are environment-only. Use
+configuration/usage failures exit `2`. Use
 `--stdin` for private query/content so it does not enter shell history or the process
 list; `--metadata JSON` remains an argv convenience and should not carry secrets.
 `--title TEXT` names a Memory or Proposal, and `--gloss TEXT` adds its English gloss;
