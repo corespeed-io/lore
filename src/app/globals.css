@@ -98,14 +98,13 @@ body {
   margin: 24px 0;
 }
 .cli-login-fields label,
-.cli-login-fields legend,
 .cli-login-code {
   font-size: 13px;
   font-weight: 550;
   padding: 0;
 }
 .cli-login-fields select,
-.cli-login-fields input:not([type="radio"]),
+.cli-login-fields input,
 .cli-login-actions button {
   background: var(--surface);
   color: var(--ink);
@@ -115,43 +114,14 @@ body {
   border-radius: 6px;
   font: 400 14px var(--font-sans);
 }
-.cli-login-fields input:not([type="radio"]),
+.cli-login-fields input,
 .cli-login-fields select {
   display: block;
   width: 100%;
   margin-top: 6px;
 }
-.cli-login-access {
-  margin-top: 6px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  padding: 4px;
-  background: var(--hairline-soft);
-  border-radius: 8px;
-}
-.cli-login-access label {
-  position: relative;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  min-height: 34px;
-  border-radius: 6px;
-  cursor: pointer;
-  color: var(--body);
-  border: 1px solid transparent;
-}
-.cli-login-access label:has(:checked) {
-  background: var(--surface);
-  border-color: var(--hairline);
-  color: var(--ink);
-}
-.cli-login-access input {
-  position: absolute;
-  opacity: 0;
-}
-.cli-login-access label:has(:focus-visible),
 .cli-login-fields select:focus-visible,
-.cli-login-fields input:not([type="radio"]):focus-visible,
+.cli-login-fields input:focus-visible,
 .cli-login-actions button:focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 2px;

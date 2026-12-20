@@ -213,22 +213,16 @@ function ConnectForm({
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <fieldset>
-          <legend>Access</legend>
-          <div className="cli-login-access">
-            {(["read", "write"] as const).map((value) => (
-              <label key={value}>
-                <input
-                  type="radio"
-                  name="access"
-                  checked={permission === value}
-                  onChange={() => setPermission(value)}
-                />
-                {value === "read" ? "Read only" : "Read and write"}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <label>
+          Access
+          <select
+            value={permission}
+            onChange={(event) => setPermission(event.target.value === "write" ? "write" : "read")}
+          >
+            <option value="read">Read only</option>
+            <option value="write">Read and write</option>
+          </select>
+        </label>
       </fieldset>
       <div className="cli-login-code">
         <div>
